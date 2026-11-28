@@ -258,7 +258,7 @@ A shortage of one type does not affect payouts of other types. Resources and com
 
 ### 6.5 Science bonus (Aqueduct)
 
-Players with `scienceLevel >= 3` who receive **zero resources and zero commodities** from a **non-7** production roll are eligible for the Aqueduct bonus: they choose one resource to take from the bank (`scienceLevel3Bonus` pending decision). Eligibility uses the cards actually granted, so robber-blocked or bank-shorted production can qualify. The offered list contains only resource types the bank still stocks and is recomputed for each queued player; if every resource stack is empty, the remaining bonuses are skipped. This is queued after production resolves, one player at a time in seat order starting with the current player. See §13 for science track details, §16 for the pending-decision format.
+Players with `scienceLevel >= 3` who receive **zero resources and zero commodities** from a **non-7** production roll are eligible for the Aqueduct bonus: they may decline or choose one resource to take from the bank (`scienceLevel3Bonus` pending decision). Eligibility uses the cards actually granted, so robber-blocked or bank-shorted production can qualify. The offered list contains only resource types the bank still stocks and is recomputed for each queued player; if every resource stack is empty, the remaining bonuses are skipped. This is queued after production resolves, one player at a time in seat order starting with the current player. See §13 for science track details, §16 for the pending-decision format.
 
 ### 6.6 Wire fields
 
@@ -746,7 +746,7 @@ recheck.
 
 ### 13.1 Improving a city
 
-**Action:** `improveCity`. Requires no pending decision. Requires the acting player to own at least one city. At level 4/5 the metropolis host requirement additionally applies: when the improvement would award or transfer a metropolis and the player has no non-metropolis city to host it, the action is rejected (`InvalidTarget`) before any cost is paid (§13.3).
+**Action:** `improveCity`. Requires no pending decision. Requires the acting player to own at least one city. At level 4/5 the metropolis host requirement additionally applies: when the player does not own that track?s metropolis and has no non-metropolis city to host it, the action is rejected (`InvalidTarget`) before any cost is paid (§13.3).
 
 **Payload:** `{ "track": "science" | "trade" | "politics" }`
 
@@ -776,7 +776,7 @@ Perks activate once the player reaches the listed level. They persist until the 
 
 **Science track**
 
-- Level 3: On any non-7 production roll where the player receives zero resources or commodities (the engine accumulates the actually-granted amounts during payout — robber-blocked and bank-shorted grants count as zero-production), a `scienceLevel3Bonus` pending is queued for that player. Via `chooseScienceBonusResource` with payload key `resource`, the player picks one resource from the types the bank still stocks; with every resource stack empty the bonus is skipped and no pending is queued (§6.5). Multiple eligible players are queued in seat order starting from the current player.
+- Level 3: On any non-7 production roll where the player receives zero resources or commodities (the engine accumulates the actually-granted amounts during payout — robber-blocked and bank-shorted grants count as zero-production), a `scienceLevel3Bonus` pending is queued for that player. Via `chooseScienceBonusResource` with payload key `resource`, the player selects a stocked resource or sends `resource: "decline"` to advance the queue without taking a card; with every resource stack empty the bonus is skipped and no pending is queued (§6.5). Multiple eligible players are queued in seat order starting from the current player.
 
 **Trade track**
 
