@@ -1,5 +1,5 @@
 // Generated from the Rust/WASM chooser and first-party policy. Do not edit by hand.
-// WASM build inputs sha256:fa67f0fb4041092f7b4ef7fd144846abda7209d919701e44acc9a9185322ed9c (the embedded WASM bytes vary by build platform).
+// WASM build inputs sha256:58b24f6c2c61b085cec0c98ff67ddfd9cf40658f50703b74265c552a40116e3e (the embedded WASM bytes vary by build platform).
 var __defProp = Object.defineProperty;
 var __export = (target, all) => {
   for (var name in all)
