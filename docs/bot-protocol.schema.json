@@ -5506,6 +5506,80 @@
             "hard"
           ]
         },
+        "botTemperament": {
+          "type": "string",
+          "enum": [
+            "tournament",
+            "friends"
+          ]
+        },
+        "friendsRound": {
+          "type": "object",
+          "properties": {
+            "turnNumber": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            "stateVersion": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            "marks": {
+              "maxItems": 8,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "playerId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "plays": {
+                    "minItems": 1,
+                    "maxItems": 2,
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1000000
+                    }
+                  }
+                },
+                "required": [
+                  "playerId",
+                  "plays"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "robbedLastRound": {
+              "maxItems": 8,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "pausedTradeRecipients": {
+              "maxItems": 8,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "turnNumber",
+            "stateVersion",
+            "marks",
+            "robbedLastRound",
+            "pausedTradeRecipients"
+          ],
+          "additionalProperties": false
+        },
         "personality": {
           "type": "string",
           "description": "Seat style axis. Known values: aggressive | builder. Tolerant reader: an unrecognized value is served the default fair ceiling, never rejected."
