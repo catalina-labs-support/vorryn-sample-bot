@@ -64,7 +64,7 @@ Two **production dice** (each 1–6; their sum determines production) plus one *
 
 The host chooses a **standard** or **grand** board while the game is in the lobby. The standard board has 19 hexes arranged in 5 rows of 3–4–5–4–3. The grand board adds one complete outer ring, producing 37 hexes in 7 rows of 4–5–6–7–6–5–4. For each game seed, terrain is shuffled deterministically.
 
-Standard number tokens follow the prescribed A–R counterclockwise spiral, starting at the top-left coastal corner and skipping the desert. Grand-board tokens use twice the standard pool and a deterministic constrained layout that keeps equal tokens, red 6/8 tokens, and 2/12 tokens separated.
+Standard number tokens follow the prescribed A–R counterclockwise spiral, starting at a coastal corner selected by the game seed and skipping the desert. Grand-board tokens use twice the standard pool and a deterministic constrained layout that keeps equal tokens, red 6/8 tokens, and 2/12 tokens separated.
 
 ### Hex mix
 
@@ -410,7 +410,7 @@ Regardless of outcome, after every attack:
 | City       | 3 `ore` + 2 `grain`                           | 4      |
 | City wall  | 2 `brick`                                     | 3      |
 
-Full costs are also listed in the quick-reference table at §17. The Apothecary (`scienceMedicine`) card reduces the city cost to **2 `ore` + 1 `grain`** for one build this turn (§14). The Causeway (`scienceRoadBuilding`) card grants up to 2 free road placements (§14).
+Full costs are also listed in the quick-reference table at §17. The Apothecary (`scienceMedicine`) card immediately upgrades the settlement chosen when you play it for **2 `ore` + 1 `grain`** (§14). The Causeway (`scienceRoadBuilding`) card grants up to 2 free road placements (§14).
 
 ### 9.2 Roads (`buildRoad`)
 
@@ -788,7 +788,7 @@ Perks activate once the player reaches the listed level. They persist until the 
 
 ### 13.3 Metropolis
 
-**Trigger:** reaching level 4 (`METROPOLIS_TRIGGER_LEVEL`) on a track causes a metropolis transfer if the acting player is not already the holder, or if there is no holder yet.
+**Trigger:** when a player improves a track to level 4 (`METROPOLIS_TRIGGER_LEVEL`) or 5, check who holds its metropolis. The first eligible player claims the unheld marker at level 4. A rival must surpass the holder on that track to take it; a tie leaves it with the holder.
 
 **Transfer condition:** a transfer occurs if the current holder is `null` (no one holds it yet), or if the current holder is a different player whose track level is strictly less than the acting player's new level.
 
@@ -821,10 +821,7 @@ On each roll, if the event die shows a commodity-track face, every player with a
 
 VP cards (`scienceAnnals`, `politicsCharter`) reveal immediately on draw: they go into `revealedVpCards` (not `progressHand`) and award +1 VP; `checkVictory` runs immediately.
 
-`chooseProgressDeck` pendings are queued in two situations:
-
-- **Berserker defense tie** (§8): when multiple players contribute equally the highest knight strength and the defense succeeds, each tied defender chooses which deck to draw from.
-- **All-decks-exhausted guard**: if `deckHasCards` returns false for all three decks, the draw queue collapses immediately with no draw.
+After a successful berserker defense (§8), players tied for the highest contribution each choose a deck to draw from (`chooseProgressDeck`). Only decks with cards are offered. If all three decks are empty, the engine skips the choice and awards no card.
 
 ### Deck exhaustion
 
@@ -844,7 +841,7 @@ No per-turn cap: a player holding two copies of any card may play both in one tu
 
 A progress card may be played during the same turn in which it was drawn.
 
-Cards whose effects produce multi-step interactions install a `pendingDecision`; that pending is resolved via `ResolveOptionalCardEffect` before the next free action. VP cards cannot be played or stolen.
+Cards whose effects produce multi-step interactions install a `pendingDecision`; the pending decision determines which action resolves it (§16). For example, place a Causeway road with `buildRoad` or select a metropolis host after Mason with `chooseMetropolisCity`. Effects such as Tempering use `resolveOptionalCardEffect`. VP cards cannot be played or stolen.
 
 ---
 
@@ -879,7 +876,7 @@ If this improvement awards or transfers a metropolis, it triggers the normal `ch
 
 Builds a free city wall on the player's own city at `intersectionId`. Requires the target to be an own city without an existing wall, at least one city wall in supply, AND fewer than 3 walls already on the board for that player (the rulebook's "at most 3 city walls" cap, enforced here as well as on the paid `buildCityWall` path). Consumes one city-wall piece from supply.
 
-No pendings triggered. If no own unwalled city exists, no candidate is generated.
+No pendings triggered. If you have no legal wall placement, you may still play Engineering with `skip: true`, spending the card without building a wall.
 
 ---
 
