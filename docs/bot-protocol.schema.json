@@ -1098,6 +1098,7 @@
                             }
                           },
                           "required": [
+                            "discardId",
                             "required"
                           ],
                           "additionalProperties": false

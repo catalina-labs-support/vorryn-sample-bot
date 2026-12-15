@@ -1,5 +1,5 @@
 import type { BotRequest } from './schemas.js';
-import { asObject, buildPublicStateModel, stringField } from './public-state.js';
+import { asObject, BUILD_COSTS, publicStateModelFor, stringField } from './public-state.js';
 
 export type OpponentBelief = {
   playerId: string;
@@ -8,17 +8,9 @@ export type OpponentBelief = {
   confidence: number;
 };
 
-const BUILD_COSTS: Readonly<Record<string, Readonly<Record<string, number>>>> = {
-  buildRoad: { lumber: 1, brick: 1 },
-  buildSettlement: { lumber: 1, brick: 1, wool: 1, grain: 1 },
-  buildCity: { ore: 3, grain: 2 },
-  recruitKnight: { wool: 1, ore: 1 },
-  activateKnight: { grain: 1 },
-};
-
 /** Reconstructs a conservative, public-only estimate from the bounded event window. */
 export function buildOpponentBeliefs(req: BotRequest): ReadonlyMap<string, OpponentBelief> {
-  const model = buildPublicStateModel(req);
+  const model = publicStateModelFor(req);
   const publicTypes = new Set(
     Array.isArray(req.state.opponentMaterialTypes)
       ? req.state.opponentMaterialTypes.filter(

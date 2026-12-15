@@ -30,6 +30,27 @@ const EMPTY_PLAYER: PublicPlayer = {
   raw: {},
 };
 
+/** Material cost of each building action. */
+export const BUILD_COSTS: Readonly<Record<string, Readonly<Record<string, number>>>> = {
+  buildRoad: { lumber: 1, brick: 1 },
+  buildSettlement: { lumber: 1, brick: 1, wool: 1, grain: 1 },
+  buildCity: { ore: 3, grain: 2 },
+  recruitKnight: { wool: 1, ore: 1 },
+  activateKnight: { grain: 1 },
+};
+
+const MODEL_CACHE = new WeakMap<BotRequest, PublicStateModel>();
+
+/** The request's model, built once per request (callers only read it). */
+export function publicStateModelFor(request: BotRequest): PublicStateModel {
+  let model = MODEL_CACHE.get(request);
+  if (model === undefined) {
+    model = buildPublicStateModel(request);
+    MODEL_CACHE.set(request, model);
+  }
+  return model;
+}
+
 export function buildPublicStateModel(request: BotRequest): PublicStateModel {
   const rawPlayers = objectField(request.state, 'players') ?? {};
   const players = new Map<string, PublicPlayer>();
@@ -119,7 +140,7 @@ export function asObject(value: unknown): JsonObject | undefined {
     : undefined;
 }
 
-function objectField(value: JsonObject | undefined, field: string): JsonObject | undefined {
+export function objectField(value: JsonObject | undefined, field: string): JsonObject | undefined {
   return asObject(value?.[field]);
 }
 
@@ -133,7 +154,7 @@ export function numberField(value: JsonObject | undefined, field: string): numbe
   return typeof item === 'number' ? item : undefined;
 }
 
-function stringArray(value: unknown): string[] {
+export function stringArray(value: unknown): string[] {
   return Array.isArray(value)
     ? value.filter((item): item is string => typeof item === 'string')
     : [];

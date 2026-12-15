@@ -3,7 +3,8 @@ import { simulateActions } from './simulator.js';
 import type { SimulationResult } from './simulator.js';
 import {
   asObject,
-  buildPublicStateModel,
+  BUILD_COSTS,
+  publicStateModelFor,
   compareActionTies,
   intersectionProduction,
   numberField,
@@ -49,7 +50,7 @@ export function searchActions(
       combinedUtility: result.meanUtility + planValue * planWeight,
     });
   }
-  const model = buildPublicStateModel(req);
+  const model = publicStateModelFor(req);
   return ranked.sort(
     (left, right) =>
       right.combinedUtility - left.combinedUtility ||
@@ -58,7 +59,7 @@ export function searchActions(
 }
 
 function projectedPlanValue(req: BotRequest, action: BotActionCandidate): number {
-  const model = buildPublicStateModel(req);
+  const model = publicStateModelFor(req);
   const inventory = { ...model.ownPlayer.inventory };
   applyActionMaterials(inventory, action);
   const plan = PLANS.reduce((best, candidate) => {
@@ -76,18 +77,7 @@ function projectedPlanValue(req: BotRequest, action: BotActionCandidate): number
 }
 
 function applyActionMaterials(inventory: Record<string, number>, action: BotActionCandidate) {
-  const costs: Readonly<Record<string, number>> =
-    action.type === 'buildRoad'
-      ? { lumber: 1, brick: 1 }
-      : action.type === 'buildSettlement'
-        ? { lumber: 1, brick: 1, wool: 1, grain: 1 }
-        : action.type === 'buildCity'
-          ? { ore: 3, grain: 2 }
-          : action.type === 'recruitKnight'
-            ? { wool: 1, ore: 1 }
-            : action.type === 'activateKnight'
-              ? { grain: 1 }
-              : {};
+  const costs = BUILD_COSTS[action.type] ?? {};
   for (const [material, count] of Object.entries(costs)) {
     inventory[material] = Math.max(0, (inventory[material] ?? 0) - count);
   }

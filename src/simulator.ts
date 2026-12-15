@@ -1,15 +1,19 @@
 import type { BotActionCandidate, BotRequest } from './schemas.js';
 import {
   adjacentIntersectionIds,
-  buildPublicStateModel,
+  asObject,
   compareActionTies,
   intersectionProduction,
+  numberField,
+  objectField,
+  publicStateModelFor as modelFor,
+  stringArray,
+  stringField,
 } from './public-state.js';
-import type { PublicStateModel } from './public-state.js';
+import type { JsonObject } from './public-state.js';
 import { buildOpponentBeliefs } from './opponent-beliefs.js';
 import type { OpponentBelief } from './opponent-beliefs.js';
 
-type JsonObject = Record<string, unknown>;
 type SampledWorld = { tradeAcceptance: number; futureVariance: number };
 export type SimulationResult = {
   action: BotActionCandidate;
@@ -47,7 +51,6 @@ const DEVELOPMENT_COSTS: ReadonlyArray<Readonly<Record<string, number>>> = [
   { wool: 1, ore: 1 },
   { coin: 1, paper: 1, cloth: 1 },
 ];
-const MODEL_CACHE = new WeakMap<BotRequest, PublicStateModel>();
 const BELIEF_CACHE = new WeakMap<BotRequest, ReadonlyMap<string, OpponentBelief>>();
 
 /** Samples public uncertainty while evaluating only server-supplied actions. */
@@ -322,13 +325,6 @@ function materialValue(req: BotRequest, type: string | undefined): number {
 function baseMaterialValue(type: string | undefined): number {
   return type === undefined ? 0 : (MATERIAL_VALUE[type] ?? 2.5);
 }
-function modelFor(req: BotRequest): PublicStateModel {
-  const cached = MODEL_CACHE.get(req);
-  if (cached !== undefined) return cached;
-  const model = buildPublicStateModel(req);
-  MODEL_CACHE.set(req, model);
-  return model;
-}
 function beliefsFor(req: BotRequest): ReadonlyMap<string, OpponentBelief> {
   const cached = BELIEF_CACHE.get(req);
   if (cached !== undefined) return cached;
@@ -342,27 +338,6 @@ function recordAt(
   key: string | undefined
 ): JsonObject | undefined {
   return key === undefined ? undefined : asObject(objectField(parent, field)?.[key]);
-}
-function objectField(value: JsonObject | undefined, field: string): JsonObject | undefined {
-  return asObject(value?.[field]);
-}
-function stringField(value: JsonObject | undefined, field: string): string | undefined {
-  const item = value?.[field];
-  return typeof item === 'string' ? item : undefined;
-}
-function numberField(value: JsonObject | undefined, field: string): number | undefined {
-  const item = value?.[field];
-  return typeof item === 'number' ? item : undefined;
-}
-function stringArray(value: unknown): string[] {
-  return Array.isArray(value)
-    ? value.filter((item): item is string => typeof item === 'string')
-    : [];
-}
-function asObject(value: unknown): JsonObject | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as JsonObject)
-    : undefined;
 }
 function hashString(value: string): number {
   let hash = 2166136261;

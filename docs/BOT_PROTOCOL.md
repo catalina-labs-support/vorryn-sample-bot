@@ -477,6 +477,7 @@ chooses which cards to discard.
       "actingPlayerId": null,
       "allowedPlayerIds": ["p-alice"],
       "payload": {
+        "discardId": "discard:41",
         "required": { "p-alice": 3 }
       }
     }
@@ -492,10 +493,8 @@ chooses which cards to discard.
 }
 ```
 
-The browser's client-state transport may include an optional `discardId`
-presentation key on this payload. Bot request envelopes intentionally omit it:
-it does not affect legal choices, and omitting it preserves strict v2 clients
-across rolling deploys and rollbacks.
+`discardId` is the engine's stable id for this discard episode; it does not
+affect legal choices.
 
 #### Response
 
