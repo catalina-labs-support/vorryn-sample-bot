@@ -752,7 +752,7 @@ recheck.
 
 ### 13.1 Improving a city
 
-**Action:** `improveCity`. Requires no pending decision. Requires the acting player to own at least one city. At level 4/5 the metropolis host requirement additionally applies: when the player does not own that track's metropolis and has no non-metropolis city to host it, the action is rejected (`InvalidTarget`) before any cost is paid (§13.3).
+**Action:** `improveCity`. Requires no pending decision. Requires the acting player to own at least one city. At level 4/5 the metropolis host requirement additionally applies: when the player does not own that track's metropolis and has no non-metropolis city to host it (including when tying a rival's level 4 or 5 track), the action is rejected (`InvalidTarget`) before any cost is paid (§13.3).
 
 **Payload:** `{ "track": "science" | "trade" | "politics" }`
 
